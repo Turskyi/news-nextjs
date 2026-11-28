@@ -1,5 +1,5 @@
 import { getGroqConclusion } from './groq';
-import { getMistralConclusion } from './mistral';
+import { getOpenRouterConclusion } from './openrouter';
 import { getGeminiConclusion } from './gemini';
 
 export const cleanAIText = (content: string) => {
@@ -21,18 +21,18 @@ export const getConclusionWithFallback = async (
     }
     throw new Error('Groq returned empty or unusable thinking-only response');
   } catch (groqError) {
-    console.error('Groq failed, trying Mistral:', groqError);
+    console.error('Groq failed, trying OpenRouter:', groqError);
     try {
-      const mistralResponse = await getMistralConclusion(
+      const openRouterResponse = await getOpenRouterConclusion(
         systemPrompt,
         userPrompt,
       );
-      if (mistralResponse.content && cleanAIText(mistralResponse.content).length > 0) {
-        return mistralResponse;
+      if (openRouterResponse.content && cleanAIText(openRouterResponse.content).length > 0) {
+        return openRouterResponse;
       }
-      throw new Error('Mistral returned empty or unusable thinking-only response');
-    } catch (mistralError) {
-      console.error('Mistral failed, trying Gemini:', mistralError);
+      throw new Error('OpenRouter returned empty or unusable thinking-only response');
+    } catch (openRouterError) {
+      console.error('OpenRouter failed, trying Gemini:', openRouterError);
       try {
         const geminiResponse = await getGeminiConclusion(
           systemPrompt,
