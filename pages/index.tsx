@@ -10,6 +10,7 @@ import useSWR from 'swr';
 import { BASE_URL, DEFAULT_COUNTRY_CODE, NEWS_MAX } from '../constants';
 import { Language, translations } from '@/constants/translations';
 import { useRouter } from 'next/router';
+import { getNewsArticles } from '@/services/newsService';
 
 interface NewsPageProps {
   newsArticles: NewsArticle[];
@@ -19,26 +20,20 @@ interface NewsPageProps {
 export const getServerSideProps: GetServerSideProps<NewsPageProps> = async (
   context,
 ) => {
-  const host = context.req.headers.host;
-  const protocol = host?.includes('localhost') ? 'http' : 'https';
-  const baseUrl = `${protocol}://${host}/`;
-
   const lang = (context.query.lang as Language) || 'en';
   const countryCode = lang === 'uk' ? 'ua' : DEFAULT_COUNTRY_CODE;
 
-  const response = await fetch(baseUrl + 'api/news?country=' + countryCode);
-
-  if (!response.ok) {
-    console.error('Failed to fetch news:', response.statusText);
+  try {
+    const newsArticles = await getNewsArticles(countryCode);
+    return {
+      props: { newsArticles, lang },
+    };
+  } catch (error) {
+    console.error('Failed to fetch news:', error);
     return {
       props: { newsArticles: [], lang },
     };
   }
-
-  const newsResponse: NewsArticle[] = await response.json();
-  return {
-    props: { newsArticles: newsResponse, lang },
-  };
 };
 
 export default function NewsPage({ newsArticles, lang }: NewsPageProps) {
