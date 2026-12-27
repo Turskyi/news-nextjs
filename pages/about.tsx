@@ -19,9 +19,7 @@ const AboutPage = () => {
       </Head>
       <main className="p-6 max-w-3xl mx-auto">
         <h1 className="text-3xl font-bold mb-4">{t.header}</h1>
-        <p className="mb-4">
-          <strong>News Glance</strong> {t.description}
-        </p>
+        <p className="mb-4">{t.description}</p>
         <h2 className="text-2xl font-semibold mt-6 mb-2">{t.keyFeatures}</h2>
         <ul className="list-disc pl-6 mb-4">
           {t.features.map((feature, index) => (
